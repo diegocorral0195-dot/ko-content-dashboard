@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KO Content — AI Combat Sports Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --panel: #13131a;
+    --card: #1a1a24;
+    --card2: #20202e;
+    --red: #e8192c;
+    --red-dim: rgba(232,25,44,0.12);
+    --red-glow: rgba(232,25,44,0.25);
+    --gold: #f5a623;
+    --gold-dim: rgba(245,166,35,0.12);
+    --green: #00e676;
+    --green-dim: rgba(0,230,118,0.1);
+    --blue: #448aff;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --border: rgba(255,255,255,0.07);
+    --border-red: rgba(232,25,44,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* SCANLINE TEXTURE */
+  body::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 15% 0%, rgba(232,25,44,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 100%, rgba(245,166,35,0.05) 0%, transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* LAYOUT */
+  .app { display:flex; min-height:100vh; position:relative; z-index:1; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .logo {
+    padding: 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .logo-text span { color: var(--red); }
+
+  .logo-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  nav { padding: 16px 0; flex: 1; }
+
+  .nav-section {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 12px 20px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--red); border-left-color: var(--red); background: var(--red-dim); }
+
+  .nav-icon { font-size: 16px; }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .status-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  /* MAIN */
+  .main { flex:1; display:flex; flex-direction:column; }
+
+  /* TOPBAR */
+  .topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .topbar-actions { display:flex; gap:10px; align-items:center; }
+
+  .btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #ff2d42; box-shadow: 0 0 20px var(--red-glow); }
+  .btn-primary:disabled { background: #444; color: #666; cursor:not-allowed; box-shadow:none; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-cell {
+    padding: 18px 28px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-cell:last-child { border-right: none; }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .stat-val.red { color: var(--red); }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.green { color: var(--green); }
+
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* CONTENT AREA */
+  .content { padding: 24px 28px; flex:1; }
+
+  /* FILTER ROW */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  .chip {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .chip:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .chip.active { background: var(--red-dim); border-color: var(--border-red); color: var(--red); }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .content-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: slideIn 0.4s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:none; }
+  }
+
+  .content-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.12); }
+  .content-card.approved { border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.03); }
+  .content-card.dismissed { opacity: 0.4; border-color: var(--border); }
+
+  .card-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .sport-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .badge-mma { background: var(--red-dim); color: var(--red); border: 1px solid var(--border-red); }
+  .badge-boxing { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,166,35,0.25); }
+  .badge-kickboxing { background: rgba(68,138,255,0.12); color: var(--blue); border: 1px solid rgba(68,138,255,0.25); }
+  .badge-allsports { background: rgba(200,200,255,0.1); color: #aaaaff; border: 1px solid rgba(200,200,255,0.2); }
+
+  .content-type {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .platform-icons { display:flex; gap:4px; font-size:14px; }
+
+  .card-body { padding: 0 16px 14px; }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .card-script {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-script.expanded { -webkit-line-clamp: unset; }
+
+  .expand-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-top: 4px;
+    padding: 0;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+
+  .card-footer {
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .card-status {
+    margin-left: auto;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .status-approved { color: var(--green); }
+  .status-dismissed { color: var(--muted); }
+  .status-pending { color: var(--gold); }
+
+  .btn-approve {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid rgba(0,230,118,0.3);
+    background: var(--green-dim);
+    color: var(--green);
+    transition: all 0.15s;
+    flex: 1;
+  }
+  .btn-approve:hover { background: rgba(0,230,118,0.2); box-shadow: 0 0 16px rgba(0,230,118,0.15); }
+
+  .btn-dismiss {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+    flex: 1;
+  }
+  .btn-dismiss:hover { background: var(--red-dim); border-color: var(--border-red); color: var(--red); }
+
+  .btn-regen {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .btn-regen:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  /* GENERATE PANEL */
+  .gen-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .gen-panel-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gen-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .gen-field { display:flex; flex-direction:column; gap:5px; flex:1; min-width:140px; }
+
+  .gen-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .gen-select, .gen-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .gen-select:focus, .gen-input:focus { border-color: rgba(232,25,44,0.4); }
+  .gen-select option { background: var(--card); }
+
+  /* LOADING */
+  .loading-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.3s ease;
+  }
+
+  .spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid rgba(232,25,44,0.2);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 9000;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: none; opacity: 1; }
+  .toast.green { border-color: rgba(0,230,118,0.3); color: var(--green); }
+  .toast.red { border-color: var(--border-red); color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-text"><span>KO</span> CONTENT</div>
+      <div class="logo-sub">AI Content Studio</div>
+    </div>
+    <nav>
+      <div class="nav-section">Studio</div>
+      <div class="nav-item active"><span class="nav-icon">⚡</span> Content Queue</div>
+      <div class="nav-item"><span class="nav-icon">✅</span> Approved</div>
+      <div class="nav-item"><span class="nav-icon">📅</span> Scheduled</div>
+      <div class="nav-section">Analytics</div>
+      <div class="nav-item"><span class="nav-icon">📊</span> Performance</div>
+      <div class="nav-item"><span class="nav-icon">🔥</span> Trending Topics</div>
+      <div class="nav-section">Settings</div>
+      <div class="nav-item"><span class="nav-icon">⚙️</span> AI Settings</div>
+      <div class="nav-item"><span class="nav-icon">🔗</span> Connections</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status-dot"><div class="dot"></div> AI Engine Online</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title">Content Queue</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="clearKey()" title="Change API Key">🔑 API Key</button>
+        <button class="btn btn-ghost" onclick="approveAll()">✅ Approve All</button>
+        <button class="btn btn-primary" id="genAllBtn" onclick="generateBatch()">⚡ Generate Batch</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-bar">
+      <div class="stat-cell">
+        <div class="stat-val red" id="statPending">0</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val green" id="statApproved">0</div>
+        <div class="stat-label">Approved</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val gold" id="statTotal">0</div>
+        <div class="stat-label">Total Generated</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-val" id="statDismissed">0</div>
+        <div class="stat-label">Dismissed</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- GENERATE PANEL -->
+      <div class="gen-panel">
+        <div class="gen-panel-title">⚡ Generate New Content</div>
+        <div class="gen-row">
+          <div class="gen-field">
+            <label class="gen-label">Sport</label>
+            <select class="gen-select" id="selSport">
+              <option value="MMA / UFC">MMA / UFC</option>
+              <option value="Boxing">Boxing</option>
+              <option value="Kickboxing / Muay Thai">Kickboxing / Muay Thai</option>
+              <option value="Combat Sports">All Combat Sports</option>
+            </select>
+          </div>
+          <div class="gen-field">
+            <label class="gen-label">Content Type</label>
+            <select class="gen-select" id="selType">
+              <option value="Sleep Narration">😴 Sleep Narration (KO = bedtime)</option>
+              <option value="Nature Documentary">🎙️ Nature Doc (Attenborough style)</option>
+              <option value="Absurd Slow-Mo Commentary">🔬 Absurd Slow-Mo Observation</option>
+              <option value="Fighter as Movie Character">🎬 Fighter as Movie Character</option>
+              <option value="Unhinged Hot Take">🔥 Unhinged Hot Take</option>
+              <option value="Fight Breakdown">📊 Serious Fight Breakdown</option>
+              <option value="News Update">📰 News & Current Events</option>
+            </select>
+          </div>
+          <div class="gen-field" style="max-width:220px;">
+            <label class="gen-label">Topic / Fighter (optional)</label>
+            <input class="gen-input" id="selTopic" placeholder="e.g. Jon Jones, Fury vs Usyk...">
+          </div>
+          <button class="btn btn-primary" id="genOneBtn" onclick="generateOne()" style="align-self:flex-end;">
+            ⚡ Generate
+          </button>
+        </div>
+      </div>
+
+      <!-- FILTERS -->
+      <div class="filter-row">
+        <span class="filter-label">Filter:</span>
+        <button class="chip active" onclick="setFilter('all', this)">All</button>
+        <button class="chip" onclick="setFilter('pending', this)">Pending</button>
+        <button class="chip" onclick="setFilter('approved', this)">Approved</button>
+        <button class="chip" onclick="setFilter('dismissed', this)">Dismissed</button>
+        <button class="chip" onclick="setFilter('MMA / UFC', this)">MMA</button>
+        <button class="chip" onclick="setFilter('Boxing', this)">Boxing</button>
+        <button class="chip" onclick="setFilter('Kickboxing / Muay Thai', this)">Kickboxing</button>
+      </div>
+
+      <!-- CARDS -->
+      <div class="cards-grid" id="cardsGrid">
+        <div class="empty-state">
+          <div class="empty-icon">🥊</div>
+          <div>Generate your first content above<br>to start building your queue</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- API KEY MODAL -->
+<div id="keyModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; align-items:center; justify-content:center;">
+  <div style="background:#17171f; border:1px solid rgba(232,25,44,0.3); border-radius:12px; padding:36px; max-width:420px; width:90%; position:relative;">
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:0.06em; margin-bottom:6px;">🔑 ENTER API KEY</div>
+    <div style="font-size:13px; color:#6b6b80; margin-bottom:20px; line-height:1.6;">Paste your Anthropic API key below. It's saved locally in your browser — never sent anywhere except directly to Anthropic.</div>
+    <div style="font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#6b6b80; margin-bottom:6px;">Anthropic API Key</div>
+    <input id="keyInput" type="password" placeholder="sk-ant-api03-..." value="" style="width:100%; background:#0d0d0f; border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:10px 14px; color:#f0f0f5; font-family:'Barlow',sans-serif; font-size:13px; outline:none; margin-bottom:8px;">
+    <div id="keyError" style="color:#e8192c; font-size:12px; min-height:16px; margin-bottom:12px; font-family:'Barlow Condensed',sans-serif; letter-spacing:0.05em;"></div>
+    <button onclick="saveKey()" style="width:100%; background:#e8192c; color:#fff; border:none; border-radius:4px; padding:11px; font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; margin-bottom:10px;">Save & Start Generating</button>
+    <div style="font-size:11px; color:#6b6b80; text-align:center; line-height:1.5;">Get a key at <span style="color:#f5a623;">console.anthropic.com</span> → Settings → API Keys</div>
+  </div>
+</div>
+
+<script>
+  let cards = [];
+  let currentFilter = 'all';
+  let isGenerating = false;
+  let totalGenerated = 0;
+
+  const SPORT_BADGES = {
+    'MMA / UFC': 'badge-mma',
+    'Boxing': 'badge-boxing',
+    'Kickboxing / Muay Thai': 'badge-kickboxing',
+    'Combat Sports': 'badge-allsports',
+  };
+
+  function getBadgeClass(sport) {
+    return SPORT_BADGES[sport] || 'badge-mma';
+  }
+
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderCards();
+  }
+
+  function updateStats() {
+    const pending = cards.filter(c => c.status === 'pending').length;
+    const approved = cards.filter(c => c.status === 'approved').length;
+    const dismissed = cards.filter(c => c.status === 'dismissed').length;
+    document.getElementById('statPending').textContent = pending;
+    document.getElementById('statApproved').textContent = approved;
+    document.getElementById('statTotal').textContent = totalGenerated;
+    document.getElementById('statDismissed').textContent = dismissed;
+  }
+
+  function showToast(msg, type='green') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2800);
+  }
+
+  function approve(id) {
+    const card = cards.find(c => c.id === id);
+    if (card) { card.status = 'approved'; renderCards(); updateStats(); showToast('✅ Content approved & queued for posting'); }
+  }
+
+  function dismiss(id) {
+    const card = cards.find(c => c.id === id);
+    if (card) { card.status = 'dismissed'; renderCards(); updateStats(); showToast('🗑 Content dismissed', 'red'); }
+  }
+
+  function approveAll() {
+    const pending = cards.filter(c => c.status === 'pending');
+    pending.forEach(c => c.status = 'approved');
+    renderCards(); updateStats();
+    if (pending.length) showToast(`✅ ${pending.length} posts approved`);
+  }
+
+  function expandCard(id) {
+    const card = cards.find(c => c.id === id);
+    if (card) { card.expanded = !card.expanded; renderCards(); }
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    let filtered = cards;
+    if (currentFilter === 'pending') filtered = cards.filter(c => c.status === 'pending');
+    else if (currentFilter === 'approved') filtered = cards.filter(c => c.status === 'approved');
+    else if (currentFilter === 'dismissed') filtered = cards.filter(c => c.status === 'dismissed');
+    else if (currentFilter !== 'all') filtered = cards.filter(c => c.sport === currentFilter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🥊</div><div>${cards.length === 0 ? 'Generate your first content above<br>to start building your queue' : 'No content matches this filter'}</div></div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(card => `
+      <div class="content-card ${card.status}" id="card-${card.id}">
+        <div class="card-header">
+          <div class="card-meta">
+            <span class="sport-badge ${getBadgeClass(card.sport)}">${card.sport}</span>
+            <span class="content-type">${card.type}</span>
+          </div>
+          <div class="platform-icons">📱 🎬</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${card.title}</div>
+          <div class="card-script ${card.expanded ? 'expanded' : ''}">${card.script}</div>
+          <button class="expand-btn" onclick="expandCard('${card.id}')">${card.expanded ? '▲ Collapse' : '▼ Read full script'}</button>
+          <div class="card-tags">
+            ${card.tags.map(t => `<span class="tag">#${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="card-footer">
+          ${card.status === 'pending' ? `
+            <button class="btn-approve" onclick="approve('${card.id}')">✅ Approve</button>
+            <button class="btn-dismiss" onclick="dismiss('${card.id}')">✕ Dismiss</button>
+            <button class="btn-regen" onclick="regenerate('${card.id}')" title="Regenerate">↻</button>
+          ` : `
+            <span class="card-status ${card.status === 'approved' ? 'status-approved' : 'status-dismissed'}">
+              ${card.status === 'approved' ? '✅ Approved — Ready to Post' : '✕ Dismissed'}
+            </span>
+          `}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── API KEY MANAGEMENT ──────────────────────────────────────────
+  let apiKey = localStorage.getItem('ko_api_key') || '';
+
+  function showKeyModal() {
+    document.getElementById('keyModal').style.display = 'flex';
+  }
+
+  function saveKey() {
+    const val = document.getElementById('keyInput').value.trim();
+    if (!val.startsWith('sk-ant-')) {
+      document.getElementById('keyError').textContent = '⚠️ Key should start with sk-ant-';
+      return;
+    }
+    apiKey = val;
+    localStorage.setItem('ko_api_key', val);
+    document.getElementById('keyModal').style.display = 'none';
+    document.getElementById('keyError').textContent = '';
+    showToast('🔑 API key saved!');
+  }
+
+  function clearKey() {
+    apiKey = '';
+    localStorage.removeItem('ko_api_key');
+    document.getElementById('keyInput').value = '';
+    showKeyModal();
+  }
+
+  // Show modal on load if no key
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!apiKey) showKeyModal();
+  });
+
+  // ── PROMPT ENGINE ────────────────────────────────────────────────
+  const PROMPT_STYLES = {
+    'Sleep Narration': `You write absurdist TikTok scripts where a fighter getting knocked out is narrated like a wholesome bedtime routine. 
+The fighter isn't knocked out — they're simply exhausted and choosing to rest. The canvas is their bed. The referee is a caring night nurse. 
+The crowd noise is a white noise machine. Treat it with complete sincerity, as if this is genuinely a bedtime story. 
+Example tone: "And there he goes... finding the perfect spot on the canvas. He's tried both sides. He settles on his back. Referee Carlos checks in — tucking him in, really. The crowd applauds. Another successful nap."`,
+
+    'Nature Documentary': `You write absurdist TikTok scripts in the style of a David Attenborough nature documentary, but about combat sports fighters as if they are rare exotic animals.
+Describe fighting techniques as animal survival instincts. A jab is a "defensive peck." A clinch is "two silverbacks establishing dominance through stillness."
+Use long, dramatic pauses indicated with "..." and treat mundane moments like a fighter adjusting their mouthguard as a rare natural phenomenon.`,
+
+    'Absurd Slow-Mo Observation': `You write unhinged TikTok scripts that zoom in on completely irrelevant background details in fights with deadpan scientific seriousness.
+Ignore the actual fight. Instead: obsess over a corner man's facial expression, a judge's notepad angle, the exact trajectory of sweat droplets, 
+a fighter's shoelace, the ring announcer blinking. Present these observations as groundbreaking discoveries using fake statistics and made-up science terms.`,
+
+    'Fighter as Movie Character': `You write TikTok scripts recasting a real fighter as a famous movie or TV character with absurd logic.
+Argue passionately and with specific evidence why Fighter X IS actually that character. 
+Use their fighting style, mannerisms, walk-out music, or post-fight interviews as "proof." 
+The comparison should be unexpected and the argument should escalate to an unhinged degree of certainty.`,
+
+    'Unhinged Hot Take': `You write TikTok scripts delivering completely unhinged, borderline deranged hot takes about combat sports — but delivered with the confidence of a PhD thesis.
+The take should be absurd but have an internal logic. Examples: "Referees should fight the winner," "The Octagon shape is why upsets happen," "Fighters who point at the crowd mid-fight lose 73% of the time and here's why."
+Build the argument with fake stats, rhetorical questions, and end on a cliff-hanger conclusion.`,
+
+    'Fight Breakdown': `You write sharp, analytical TikTok fight breakdown scripts. High energy, specific, and technically insightful. 
+Call out exact techniques, timing, and game plans. Speak to fans who actually know the sport. No fluff.`,
+
+    'News Update': `You write punchy, opinionated combat sports news update scripts for TikTok. Lead with the most shocking angle of the story.
+Give your actual take — don't be neutral. End by asking the audience a question that drives comments.`,
+  };
+
+  async function callClaude(sport, type, topic) {
+    if (!apiKey) { showKeyModal(); throw new Error('No API key'); }
+    const topicLine = topic ? `Fighter/Topic: ${topic}` : `Pick a specific real fighter or recent moment in ${sport} — the more specific the better.`;
+    const styleInstructions = PROMPT_STYLES[type] || PROMPT_STYLES['Fight Breakdown'];
+
+    const prompt = `${styleInstructions}
+
+Sport context: ${sport}
+${topicLine}
+
+Return ONLY a valid JSON object (no markdown, no backticks, no extra text) with exactly these fields:
+{
+  "title": "A scroll-stopping title written in the exact voice of this content style (max 12 words)",
+  "script": "Full TikTok/Reels script 150-180 words. Include [visual direction] notes in brackets. Stay completely in the style described above from start to finish.",
+  "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
+}
+
+Be weird. Be specific. Be committed to the bit. Generic = bad. Unexpected = viral.`;
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    return JSON.parse(clean);
+  }
+
+  async function generateOne() {
+    if (isGenerating) return;
+    const sport = document.getElementById('selSport').value;
+    const type = document.getElementById('selType').value;
+    const topic = document.getElementById('selTopic').value.trim();
+
+    isGenerating = true;
+    const btn = document.getElementById('genOneBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+
+    // Show loading card
+    const loadId = 'load-' + Date.now();
+    const grid = document.getElementById('cardsGrid');
+    const existingEmpty = grid.querySelector('.empty-state');
+    if (existingEmpty) grid.innerHTML = '';
+
+    const loadEl = document.createElement('div');
+    loadEl.className = 'loading-card';
+    loadEl.id = loadId;
+    loadEl.innerHTML = `<div class="spinner"></div><div class="loading-text">AI is crafting your ${type} content...</div>`;
+    grid.prepend(loadEl);
+
+    try {
+      const result = await callClaude(sport, type, topic);
+      const card = {
+        id: Date.now().toString(),
+        sport, type,
+        title: result.title,
+        script: result.script,
+        tags: result.tags || [],
+        status: 'pending',
+        expanded: false
+      };
+      cards.unshift(card);
+      totalGenerated++;
+      document.getElementById(loadId)?.remove();
+      renderCards();
+      updateStats();
+      showToast('⚡ New content generated!');
+    } catch(e) {
+      document.getElementById(loadId)?.remove();
+      showToast('❌ Generation failed — try again', 'red');
+      if (cards.length === 0) renderCards();
+    }
+
+    isGenerating = false;
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate';
+  }
+
+  async function regenerate(id) {
+    const card = cards.find(c => c.id === id);
+    if (!card || isGenerating) return;
+
+    isGenerating = true;
+    const cardEl = document.getElementById('card-' + id);
+    if (cardEl) cardEl.style.opacity = '0.4';
+
+    try {
+      const result = await callClaude(card.sport, card.type, '');
+      card.title = result.title;
+      card.script = result.script;
+      card.tags = result.tags || [];
+      card.status = 'pending';
+      totalGenerated++;
+      renderCards();
+      updateStats();
+      showToast('↻ Content regenerated!');
+    } catch(e) {
+      showToast('❌ Regeneration failed', 'red');
+      renderCards();
+    }
+    isGenerating = false;
+  }
+
+  async function generateBatch() {
+    if (isGenerating) return;
+    const btn = document.getElementById('genAllBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating Batch...';
+
+    const batch = [
+      { sport: 'MMA / UFC', type: 'Fight Breakdown', topic: '' },
+      { sport: 'Boxing', type: 'News Update', topic: '' },
+      { sport: 'Kickboxing / Muay Thai', type: 'Fighter Rankings Debate', topic: '' },
+    ];
+
+    for (const item of batch) {
+      document.getElementById('selSport').value = item.sport;
+      document.getElementById('selType').value = item.type;
+      document.getElementById('selTopic').value = '';
+      await generateOne();
+      await new Promise(r => setTimeout(r, 500));
+    }
+
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate Batch';
+  }
+</script>
+</body>
+</html>
